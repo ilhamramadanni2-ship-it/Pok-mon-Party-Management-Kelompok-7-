@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokemon Party Management Lobby</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <audio id="bgmAudio" src="assets/bgm.wav" loop preload="auto"></audio>
+
+  <!-- ====================================================================== -->
+  <!-- LOADING / SPLASH SCREEN SEBELUM MASUK LOBBY                            -->
+  <!-- ====================================================================== -->
+  <section id="loadingScreen" class="loading-screen">
+    <canvas id="loadingScenicCanvas" class="loading-canvas"></canvas>
+    <div class="loading-sunbeams" aria-hidden="true"></div>
+
+    <!-- Glowing Holographic Ring Emblem (terinspirasi gambar referensi) -->
+    <div class="holo-disc-wrap" aria-hidden="true">
+      <div class="holo-ring outer"></div>
+      <div class="holo-ring inner"></div>
+      <div class="holo-center-ball"></div>
+      <div class="holo-pedestal"></div>
+    </div>
+
+    <!-- Original 3D Creatures Gathering in the Sunlit Park -->
+    <div class="loading-cast" aria-hidden="true">
+      <div class="cast-actor actor-aqua">
+        <div class="cast-shadow"></div>
+        <img src="assets/sprites/aqua-fin.png" alt="Aqua Fin" />
+      </div>
+      <div class="cast-actor actor-leaf">
+        <div class="cast-shadow"></div>
+        <img src="assets/sprites/leaf-tort.png" alt="Sprout Shell" />
+      </div>
+      <div class="cast-actor actor-spark">
+        <div class="cast-shadow"></div>
+        <img src="assets/sprites/spark-lynx.png" alt="Volt Lynx" />
+      </div>
+      <div class="cast-actor actor-fire">
+        <div class="cast-shadow"></div>
+        <img src="assets/sprites/fire-drake.png" alt="Ignis Drake" />
+      </div>
+      <div class="cast-actor actor-sky">
+        <img src="assets/sprites/sky-bird.png" alt="Aero Wing" />
+      </div>
+    </div>
+
+    <!-- Game Title Banner (Top Right like Reference) -->
+    <div class="splash-title-box">
+      <div class="splash-title-main">POKEMON</div>
+      <div class="splash-title-sub">PARTY ARENA</div>
+      <div class="splash-edition">EDITION · PARTY MANAGEMENT</div>
+    </div>
+
+    <!-- Bottom Loading Bar -> START Button -->
+    <div class="splash-footer">
+      <div id="loadingBarBox" class="loading-bar-box">
+        <div class="loading-status-row">
+          <span id="loadingStatusText">Memuat Arena &amp; Karakter...</span>
+          <span id="loadingPercentText">0%</span>
+        </div>
+        <div class="loading-track">
+          <div id="loadingProgressFill" class="loading-fill"></div>
+        </div>
+      </div>
+
+      <button id="btnStartGame" class="btn-start-game hidden" type="button">
+        <span class="start-star">★</span>
+        <span>START</span>
+        <span class="start-star">★</span>
+      </button>
+    </div>
+  </section>
+
+  <div class="lobby-screen">
+    <!-- Background Stage -->
+    <div class="lobby-bg" style="background-image: url('assets/lobby_bg.jpg');"></div>
+    <div class="lobby-vignette"></div>
+    <div class="ambient-orbs" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="orb orb-3"></span>
+      <span class="orb orb-4"></span>
+    </div>
+
+    <!-- TOP LEFT: Decorative Trainer Profile Card (NON-CLICKABLE) -->
+    <header class="hud-profile non-interactive" aria-hidden="true">
+      <div class="avatar-frame">
+        <img src="assets/trainer_avatar.jpg" alt="Trainer Avatar" />
+        <span class="notif-dot"></span>
+      </div>
+      <div class="profile-meta">
+        <div class="trainer-name">GogonRevv</div>
+        <div class="trainer-stats-row">
+          <span class="lvl-shield">7</span>
+          <span class="energy-pill">⚡ 1,450</span>
+          <span class="emblem-badge">★</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- TOP RIGHT: Decorative Currencies + BGM Toggle -->
+    <div class="hud-top-right">
+      <div class="currency-group non-interactive" aria-hidden="true">
+        <div class="currency-pill">
+          <span class="coin-icon">●</span>
+          <span>3,050</span>
+        </div>
+        <div class="currency-pill">
+          <span class="gem-icon">◆</span>
+          <span>0</span>
+        </div>
+        <div class="plus-box">+</div>
+        <div class="status-icons">
+          <span class="wifi-icon">📶</span>
+          <span class="battery-icon">🔋</span>
+        </div>
+      </div>
+
+      <button id="btnBgmToggle" class="bgm-pill" type="button" title="Putar / Matikan Background Music">
+        <span id="bgmIcon">🔇</span>
+        <span id="bgmLabel">BGM: OFF</span>
+      </button>
+    </div>
+
+    <!-- LEFT SIDEBAR: Decorative Teammate Slots (NON-CLICKABLE) -->
+    <aside class="left-friend-bar non-interactive" aria-hidden="true">
+      <div class="friend-slot">
+        <div class="friend-avatar f1"></div>
+        <span class="online-dot"></span>
+      </div>
+      <div class="friend-slot">
+        <div class="friend-avatar f2"></div>
+        <span class="online-dot"></span>
+      </div>
+      <div class="friend-slot">
+        <div class="friend-avatar f3"></div>
+        <span class="online-dot"></span>
+      </div>
+      <div class="friend-expand">›</div>
+    </aside>
+
+    <!-- CENTER STAGE: 3D Trainer + Active Lead Pokemon from Party Slot 1 -->
+    <main class="center-stage">
+      <div class="stage-characters">
+        <!-- 3D Stylized Trainer Character -->
+        <div class="trainer-figure non-interactive" aria-hidden="true">
+          <div class="floor-shadow trainer-shadow"></div>
+          <img src="assets/sprites/trainer.png" alt="Trainer" class="trainer-3d-img" />
+        </div>
+
+        <!-- Lead Pokemon Character (Dynamic dari Slot 1 Party) -->
+        <div class="lead-pokemon-stage" id="leadPokemonStage">
+          <div class="lead-visual-box">
+            <div class="floor-shadow poke-shadow"></div>
+            <div id="leadSpriteContainer" class="lead-sprite-wrap"></div>
+          </div>
+          <div class="lead-info-tag" id="leadInfoTag">
+            <span class="lead-badge">PARTNER · SLOT 1</span>
+            <strong id="leadNameText">Charmander</strong>
+            <span id="leadMetaText">Lv.12 · Fire</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT VERTICAL ICON BAR: 3 Dekoratif + 1 Tombol Pokemon Management (AKTIF) -->
+    <nav class="right-icon-bar">
+      <div class="side-icon-btn non-interactive" aria-hidden="true">
+        <span>📋</span>
+      </div>
+      <div class="side-icon-btn non-interactive" aria-hidden="true">
+        <span>🛒</span>
+      </div>
+      <div class="side-icon-btn non-interactive" aria-hidden="true">
+        <span>🎟️</span>
+      </div>
+
+      <!-- ONLY CLICKABLE GAMEPLAY BUTTON -->
+      <button id="btnOpenManagement" class="side-icon-btn mgmt-active-btn" type="button" title="Buka Pokemon Management">
+        <span class="pokeball-icon">
+          <span class="pb-top"></span>
+          <span class="pb-mid"></span>
+          <span class="pb-bot"></span>
+        </span>
+        <span class="mgmt-tooltip">Pokemon Management</span>
+      </button>
+    </nav>
+
+    <!-- BOTTOM RIGHT: Decorative Battle & Lobby Search (NON-CLICKABLE) -->
+    <footer class="hud-bottom-right non-interactive" aria-hidden="true">
+      <div class="event-cal-btn">
+        <span>📅</span>
+        <span class="notif-dot"></span>
+      </div>
+      <div class="lobby-search-pill">
+        <span>✏️</span>
+        <span>Lobby Search</span>
+      </div>
+      <div class="unite-battle-btn">
+        <span>Unite Battle</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL INTERAKTIF: POKEMON PARTY MANAGEMENT                             -->
+  <!-- ====================================================================== -->
+  <div id="mgmtModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="mgmt-panel">
+      <div class="mgmt-header">
+        <div>
+          <h2>Pokemon Management</h2>
+          <div class="ds-badges">
+            <span class="ds-badge" id="badgeParty">Party: 0/6</span>
+            <span class="ds-badge" id="badgePcBox">PC Box: 0</span>
+          </div>
+        </div>
+        <button id="btnCloseManagement" class="close-btn" type="button">✕ Tutup</button>
+      </div>
+
+      <!-- Clean Game Tabs (No DLL/MLL/SLL labels) -->
+      <div class="mgmt-tabs">
+        <button class="tab-btn active" data-tab="party" type="button">Party</button>
+        <button class="tab-btn" data-tab="add" type="button">+ Tambah Pokemon</button>
+        <button class="tab-btn" data-tab="moves" type="button">Kelola Moves</button>
+        <button class="tab-btn" data-tab="pcbox" type="button">PC Box</button>
+      </div>
+
+      <div id="toastBanner" class="toast hidden"></div>
+
+      <!-- TAB 1: PARTY -->
+      <section id="tab-party" class="tab-content active">
+        <div class="toolbar">
+          <div class="search-box">
+            <input id="searchInput" type="text" placeholder="Cari ID atau Nama Pokemon..." />
+            <button id="btnSearch" class="btn-secondary" type="button">Cari</button>
+            <button id="btnResetSearch" class="btn-ghost" type="button">Reset</button>
+          </div>
+          <div class="sort-actions">
+            <button id="btnSortDesc" class="btn-secondary" type="button">Urut Lv ↓</button>
+            <button id="btnSortAsc" class="btn-secondary" type="button">Urut Lv ↑</button>
+          </div>
+        </div>
+
+        <div class="swap-bar">
+          <span>Tukar Posisi Slot:</span>
+          <select id="swapSlot1"></select>
+          <span>⇄</span>
+          <select id="swapSlot2"></select>
+          <button id="btnSwap" class="btn-primary" type="button">Tukar</button>
+        </div>
+
+        <div id="partyGrid" class="party-grid"></div>
+      </section>
+
+      <!-- TAB 2: TAMBAH POKEMON + PEMILIH KARAKTER 3D -->
+      <section id="tab-add" class="tab-content">
+        <div class="add-layout">
+          <form id="addPokemonForm" class="add-form">
+            <h3>Registrasi Pokemon Baru</h3>
+            <div class="form-row-2">
+              <label>ID Pokemon (1-9999)
+                <input id="addId" type="number" min="1" max="9999" value="25" required />
+              </label>
+              <label>Nama Pokemon
+                <input id="addNama" type="text" placeholder="misal: Bulbasaur" required />
+              </label>
+            </div>
+            <div class="form-row-2">
+              <label>Tipe
+                <input id="addTipe" type="text" placeholder="Fire / Water / Grass" value="Grass/Poison" required />
+              </label>
+              <label>Level (1-100)
+                <input id="addLevel" type="number" min="1" max="100" value="10" required />
+              </label>
+            </div>
+            <div class="form-row-2">
+              <label>Max HP (1-999)
+                <input id="addMaxHp" type="number" min="1" max="999" value="35" required />
+              </label>
+              <label>HP Saat Ini
+                <input id="addHp" type="number" min="0" max="999" value="35" required />
+              </label>
+            </div>
+            <div class="form-row-2">
+              <label>Posisi di Party
+                <select id="addPos">
+                  <option value="last">Slot Terakhir</option>
+                  <option value="first">Slot Pertama (Lead)</option>
+                </select>
+              </label>
+              <label>Pilih Karakter Pokemon
+                <select id="addSprite">
+                  <option value="fire-drake">Ignis Drake (Fire)</option>
+                  <option value="sky-bird">Aero Wing (Flying)</option>
+                  <option value="spark-lynx">Volt Lynx (Electric)</option>
+                  <option value="leaf-tort">Sprout Shell (Grass)</option>
+                  <option value="aqua-fin">Aqua Fin (Water)</option>
+                  <option value="shade-wisp">Shade Wisp (Ghost)</option>
+                  <option value="swift-fox">Swift Tail (Normal)</option>
+                  <option value="mecha-claw">Mecha Claw (Steel)</option>
+                </select>
+              </label>
+            </div>
+
+            <fieldset class="optional-move">
+              <legend>Move Awal (Opsional)</legend>
+              <div class="form-row-3">
+                <input id="addMoveId" type="number" min="1" max="9999" placeholder="ID Move (22)" />
+                <input id="addMoveNama" type="text" placeholder="Nama Move (Vine Whip)" />
+                <input id="addMoveTipe" type="text" placeholder="Tipe (Grass)" />
+              </div>
+              <div class="form-row-2">
+                <input id="addMovePower" type="number" min="0" max="300" placeholder="Power (45)" />
+                <input id="addMovePP" type="number" min="1" max="40" placeholder="PP (25)" />
+              </div>
+            </fieldset>
+
+            <button class="btn-primary btn-full" type="submit">Masukkan ke Party</button>
+          </form>
+
+          <!-- Live 3D Character Preview -->
+          <div class="character-preview-panel">
+            <div class="preview-title">Preview Karakter</div>
+            <div id="addPreviewSprite" class="preview-stage"></div>
+            <div class="preview-card-meta">
+              <strong id="previewName">Pokemon Baru</strong>
+              <span id="previewDetails">#25 · Lv.10 · Grass/Poison</span>
+            </div>
+            <div class="sprite-quick-grid" id="spriteQuickGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: KELOLA MOVES (MAKS 4) -->
+      <section id="tab-moves" class="tab-content">
+        <div class="moves-header">
+          <label>Pilih Pokemon di Party:
+            <select id="movesPokemonSelect"></select>
+          </label>
+        </div>
+        <div class="moves-layout">
+          <div class="moves-list-box">
+            <h4>Daftar Moves Saat Ini (Maks 4)</h4>
+            <div id="movesList"></div>
+          </div>
+          <form id="addMoveForm" class="add-move-form">
+            <h4>Pelajari Move Baru</h4>
+            <label>ID Move (1-9999)
+              <input id="mId" type="number" min="1" max="9999" required />
+            </label>
+            <label>Nama Move
+              <input id="mNama" type="text" placeholder="misal: Flamethrower" required />
+            </label>
+            <label>Tipe Move
+              <input id="mTipe" type="text" placeholder="misal: Fire" required />
+            </label>
+            <div class="form-row-2">
+              <label>Power (0-300)
+                <input id="mPower" type="number" min="0" max="300" value="60" required />
+              </label>
+              <label>PP (1-40)
+                <input id="mPP" type="number" min="1" max="40" value="15" required />
+              </label>
+            </div>
+            <button class="btn-primary btn-full" type="submit">+ Tambah Move</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 4: PC BOX -->
+      <section id="tab-pcbox" class="tab-content">
+        <p class="pcbox-desc">
+          <strong>Bill's PC Storage</strong> — simpan cadangan Pokemon dan pindahkan ke Party kapan saja (maksimal 6 Pokemon di Party).
+        </p>
+        <div id="pcBoxGrid" class="party-grid"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Confirm Send to PC Box Modal when Party is 6/6 -->
+  <div id="fullConfirmModal" class="modal-backdrop hidden">
+    <div class="confirm-box">
+      <h3>Party Penuh (6/6)!</h3>
+      <p>Kapasitas Party sudah penuh. Kirim Pokemon ini ke <strong>PC Box</strong>?</p>
+      <div class="confirm-actions">
+        <button id="btnConfirmToBox" class="btn-primary" type="button">Kirim ke PC Box</button>
+        <button id="btnCancelToBox" class="btn-ghost" type="button">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
