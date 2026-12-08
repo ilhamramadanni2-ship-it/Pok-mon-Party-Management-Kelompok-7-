@@ -80,7 +80,7 @@ bool isPokemonIdExists(const Party& party, const PCBox& box, int id) {
     }
     curr = box.head;
     while (curr != NULL) {
-        if (curr->info.idPokemon == id) return true;
+            if (curr->info.idPokemon == id) return true;
         curr = curr->next;
     }
     return false;
